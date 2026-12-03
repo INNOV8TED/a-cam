@@ -70,39 +70,41 @@ const S_internal = {
   isPro: false
 };
 
+const SUPABASE_URL = 'https://owqmcooatjpkbytzifvd.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im93cW1jb29hdGpwa2J5dHppZnZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczMDE5OTAsImV4cCI6MjA5Mjg3Nzk5MH0.XujRNOiohWWNUOzvU1gjXi6-mWq7leR0G8nmO_3IM2M';
+
 async function checkLicense(key) {
   const urlParams = new URLSearchParams(window.location.search);
-  const licenseKey = key || urlParams.get('license') || urlParams.get('paddle_transaction_id') || urlParams.get('pro') || localStorage.getItem('acam_license');
-  
-  if (!licenseKey) return;
-  
-  if (licenseKey === 'innov8') {
-    S.isPro = true;
-    return;
-  }
+  const rawKey = key || urlParams.get('license') || urlParams.get('paddle_transaction_id') || urlParams.get('pro') || localStorage.getItem('acam_license');
+  const licenseKey = typeof rawKey === 'string' ? rawKey.trim() : '';
+
+  if (!licenseKey) return false;
 
   try {
-    const response = await fetch('https://owqmcooatjpkbytzifvd.supabase.co/rest/v1/licenses?id=eq.' + licenseKey + '&product=ilike.A-CAM*', {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/check_license`, {
+      method: 'POST',
       headers: {
-        'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im93cW1jb29hdGpwa2J5dHppZnZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczMDE5OTAsImV4cCI6MjA5Mjg3Nzk5MH0.XujRNOiohWWNUOzvU1gjXi6-mWq7leR0G8nmO_3IM2M',
-        'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im93cW1jb29hdGpwa2J5dHppZnZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczMDE5OTAsImV4cCI6MjA5Mjg3Nzk5MH0.XujRNOiohWWNUOzvU1gjXi6-mWq7leR0G8nmO_3IM2M'
-      }
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+      },
+      body: JSON.stringify({ license_id: licenseKey })
     });
-    const data = await response.json();
-    if (data && data.length > 0) {
+    const isValid = response.ok ? await response.json() : false;
+    if (isValid === true) {
       console.log('✅ A-CAM License Verified');
       S.isPro = true;
       localStorage.setItem('acam_license', licenseKey);
-      
+
       const badge = document.createElement('div');
       badge.id = 'proBadge';
       badge.style.cssText = 'position:fixed; top:12px; left:50%; transform:translateX(-50%); background:#c33; color:#fff; padding:4px 12px; font-size:10px; font-weight:900; z-index:9999; letter-spacing:2px; border-radius:2px;';
       badge.textContent = 'PRO LICENSE ACTIVE';
       if (!document.getElementById('proBadge')) document.body.appendChild(badge);
-      
+
       const rBtn = document.getElementById('restoreBtn');
       if (rBtn) rBtn.remove();
-      
+
       return true;
     }
   } catch (e) {
