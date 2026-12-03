@@ -8,9 +8,19 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230a0a0a'/><text x='50' y='68' text-anchor='middle' font-size='60' fill='%23cc3333'>▶</text></svg>">
+  <meta name="description"
+    content="Director's interface for AI video generation. 10 lenses, 13 camera movements, real-time storyboards, and Gemini prompt engineering for Veo, Runway, Kling, and Minimax.">
   <meta property="og:title" content="A-CAM — Cinematography Prompt Engine">
   <meta property="og:description"
-    content="Director's interface for AI video generation. Professional cinematography controls for Veo, Runway, Kling.">
+    content="Director's interface for AI video generation. 10 lenses, 13 camera movements, and professional cinematography controls for Veo, Runway, Kling.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://a-cam.in-no-v8.com/app.html">
+  <meta property="og:image" content="https://a-cam.in-no-v8.com/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="A-CAM — Cinematography Prompt Engine">
+  <meta name="twitter:description"
+    content="Director's interface for AI video generation. 10 lenses, 13 camera movements, and Gemini AI prompt engineering.">
+  <meta name="twitter:image" content="https://a-cam.in-no-v8.com/og-image.png">
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100;200;300;400;700;800;900&family=Space+Grotesk:wght@300;400;500;700&family=Montserrat:wght@400;700;800;900&display=swap"
     rel="stylesheet">
@@ -26,6 +36,7 @@
     <h1><span>IN-NO-V8</span> DIRECTOR</h1>
     <div class="api-status offline" id="apiStatus">○ OFFLINE</div>
     <div class="header-icons">
+      <button id="restoreBtn" class="header-icon" title="Restore Purchase" onclick="showRestorePrompt()" style="border:1px solid #333; font-size:7px; width:auto; padding:0 8px">RESTORE</button>
       <button class="header-icon" onclick="resetLayout()" title="Reset Layout">⊞</button>
       <button class="header-icon" title="Reset Controls" onclick="resetAll()">↺</button>
       <button class="header-icon nuke-btn" title="Deep Reset (Clear Session)" onclick="resetDeep()">☢</button>
