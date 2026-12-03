@@ -154,7 +154,7 @@ export default async function handler(req, res) {
     .from('licenses')
     .upsert(
       [{ id: transactionId, email, product }],
-      { onConflict: 'id', ignoreDuplicates: true }
+      { onConflict: 'id' }
     );
 
   if (error) {
