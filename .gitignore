@@ -2,3 +2,4 @@
 .vercel
 .env*.local
 scratch/
+node_modules/

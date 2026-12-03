@@ -1644,6 +1644,7 @@ async function transformToReal() {
 }
 
 async function saveStoryboard() {
+  if (!window.requirePro('Storyboard Export')) return;
   if (!S.heroImage) {
     showToast('No image to save');
     return;
@@ -2663,6 +2664,7 @@ function saveSketchStoryboard() {
 // === INDIVIDUAL FRAME EXPORTS (For AI Video Systems) ===
 
 function exportStartFrame() {
+  if (!window.requirePro('Start Frame Export')) return;
   if (!S.heroImage) {
     showToast('Upload an image first');
     return;
@@ -2671,6 +2673,7 @@ function exportStartFrame() {
 }
 
 function exportEndFrame() {
+  if (!window.requirePro('End Frame Export')) return;
   if (!S.heroImage) {
     showToast('Upload an image first');
     return;

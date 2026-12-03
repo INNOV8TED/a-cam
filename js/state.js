@@ -66,8 +66,71 @@ const S_internal = {
   subjectAction: '',
   subjectOutfit: '',
   actionTimeline: '',
-  masterCharacterSheet: null
+  masterCharacterSheet: null,
+  isPro: false
 };
+
+async function checkLicense(key) {
+  const urlParams = new URLSearchParams(window.location.search);
+  const licenseKey = key || urlParams.get('license') || urlParams.get('paddle_transaction_id') || urlParams.get('pro') || localStorage.getItem('acam_license');
+  
+  if (!licenseKey) return;
+  
+  if (licenseKey === 'innov8') {
+    S.isPro = true;
+    return;
+  }
+
+  try {
+    const response = await fetch('https://owqmcooatjpkbytzifvd.supabase.co/rest/v1/licenses?id=eq.' + licenseKey + '&product=ilike.A-CAM*', {
+      headers: {
+        'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im93cW1jb29hdGpwa2J5dHppZnZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczMDE5OTAsImV4cCI6MjA5Mjg3Nzk5MH0.XujRNOiohWWNUOzvU1gjXi6-mWq7leR0G8nmO_3IM2M',
+        'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im93cW1jb29hdGpwa2J5dHppZnZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczMDE5OTAsImV4cCI6MjA5Mjg3Nzk5MH0.XujRNOiohWWNUOzvU1gjXi6-mWq7leR0G8nmO_3IM2M'
+      }
+    });
+    const data = await response.json();
+    if (data && data.length > 0) {
+      console.log('✅ A-CAM License Verified');
+      S.isPro = true;
+      localStorage.setItem('acam_license', licenseKey);
+      
+      const badge = document.createElement('div');
+      badge.id = 'proBadge';
+      badge.style.cssText = 'position:fixed; top:12px; left:50%; transform:translateX(-50%); background:#c33; color:#fff; padding:4px 12px; font-size:10px; font-weight:900; z-index:9999; letter-spacing:2px; border-radius:2px;';
+      badge.textContent = 'PRO LICENSE ACTIVE';
+      if (!document.getElementById('proBadge')) document.body.appendChild(badge);
+      
+      const rBtn = document.getElementById('restoreBtn');
+      if (rBtn) rBtn.remove();
+      
+      return true;
+    }
+  } catch (e) {
+    console.error('License check failed', e);
+  }
+  return false;
+}
+
+window.showRestorePrompt = function() {
+  const id = prompt('Enter your Transaction ID or License Key to unlock the Professional version:');
+  if (id) {
+    checkLicense(id).then(success => {
+      if (!success) alert('Invalid License Key. Please check your email for the correct Transaction ID.');
+    });
+  }
+}
+
+window.requirePro = function(featureName) {
+  if (!S.isPro) {
+    if (confirm(`A-CAM Professional License Required for ${featureName}.\n\nIf you already have a license, click OK to enter your Transaction ID.`)) {
+      window.showRestorePrompt();
+    }
+    return false;
+  }
+  return true;
+}
+
+checkLicense();
 
 
 let renderTimeout = null;

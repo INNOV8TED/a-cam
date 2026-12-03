@@ -2400,7 +2400,7 @@ function resetAll() {
 }
 
 function showInfo() {
-  alert('A-CAM by IN-NO-V8\n\nVisual Director for AI Video\nVersion 3.1\n\n• Gemini-powered scene analysis\n• Real-time background removal\n• Scene compositing with DOF\n• Time/lighting visualization');
+  alert('A-CAM by IN-NO-V8\n\nVisual Director for AI Video\nVersion 3.1\n\nFREE TIER:\n• Scene Building & Previz\n• Prompt Generation\n\nPRO TIER:\n• Push to Production (API Video Rendering)\n• Start & End Frame Exports\n• Storyboard Exports\n• Commercial Usage');
 }
 
 function showToast(msg) {

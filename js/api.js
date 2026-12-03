@@ -253,6 +253,7 @@ window.Antigravity = {
     },
 
     pushToProduction: async function () {
+        if (!window.requirePro('Push to Production (API Rendering)')) return;
         try {
             const engineName = window.S?.targetModel || window.S?.currentModel || "Veo";
             this.log(`INITIATING PRODUCTION HANDSHAKE...`, "reasoning");
