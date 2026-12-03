@@ -116,44 +116,50 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid JSON payload' });
   }
 
-  if (event.event_type === 'transaction.completed' && event.data?.status === 'completed') {
-    const items = Array.isArray(event.data?.items) ? event.data.items : [];
-    const matchedItem = items.find((it) => {
-      const priceId = it?.price_id || it?.price?.id;
-      return typeof priceId === 'string' && ALLOWED_PRICE_IDS.has(priceId);
-    });
-    if (!matchedItem) {
-      return res.status(200).json({ status: 'ignored', reason: 'price_id_mismatch' });
-    }
+  if (event.event_type !== 'transaction.completed') {
+    return res.status(200).json({ status: 'ignored', reason: 'unhandled_event' });
+  }
+  if (event.data?.status !== 'completed') {
+    return res.status(200).json({ status: 'ignored', reason: 'not_completed' });
+  }
 
-    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!serviceRoleKey) {
-      console.error('[PADDLE] SUPABASE_SERVICE_ROLE_KEY env var is not configured');
-      return res.status(500).json({ error: 'Database credentials not configured' });
-    }
+  const items = Array.isArray(event.data?.items) ? event.data.items : [];
+  const matchedItem = items.find((it) => {
+    const priceId = it?.price_id || it?.price?.id;
+    return typeof priceId === 'string' && ALLOWED_PRICE_IDS.has(priceId);
+  });
+  if (!matchedItem) {
+    return res.status(200).json({ status: 'ignored', reason: 'price_id_mismatch' });
+  }
 
-    const transactionId = event.data?.id;
-    if (!transactionId || typeof transactionId !== 'string') {
-      return res.status(400).json({ error: 'Missing transaction id' });
-    }
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceRoleKey) {
+    console.error('[PADDLE] SUPABASE_SERVICE_ROLE_KEY env var is not configured');
+    return res.status(500).json({ error: 'Database credentials not configured' });
+  }
 
-    const email = event.data?.customer?.email || event.data?.customer_id || 'unknown';
-    const product = matchedItem?.product?.name || matchedItem?.price?.description || matchedItem?.price?.name || 'A-CAM';
+  const transactionId = event.data?.id;
+  if (!transactionId || typeof transactionId !== 'string') {
+    return res.status(400).json({ error: 'Missing transaction id' });
+  }
 
-    const supabaseUrl = process.env.SUPABASE_URL || 'https://owqmcooatjpkbytzifvd.supabase.co';
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
+  const email = event.data?.customer?.email || event.data?.customer_id || 'unknown';
+  // Canonical product name so check_license(id, 'A-CAM') never breaks on arbitrary Paddle price descriptions
+  const product = 'A-CAM';
 
-    const { error } = await supabase
-      .from('licenses')
-      .upsert(
-        [{ id: transactionId, email, product }],
-        { onConflict: 'id', ignoreDuplicates: true }
-      );
+  const supabaseUrl = process.env.SUPABASE_URL || 'https://owqmcooatjpkbytzifvd.supabase.co';
+  const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    if (error) {
-      console.error('[PADDLE] Supabase insert failed:', error.message);
-      return res.status(500).json({ error: 'Failed to store license' });
-    }
+  const { error } = await supabase
+    .from('licenses')
+    .upsert(
+      [{ id: transactionId, email, product }],
+      { onConflict: 'id', ignoreDuplicates: true }
+    );
+
+  if (error) {
+    console.error('[PADDLE] Supabase insert failed:', error.message);
+    return res.status(500).json({ error: 'Failed to store license' });
   }
 
   return res.status(200).json({ status: 'success' });
